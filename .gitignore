@@ -1,0 +1,12 @@
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+*.keystore
+*.jks
+*.pfx

@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Tonight.MainPage"
+    BackgroundColor="#101218"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="25,50,25,25"
+            Spacing="20">
+
+            <!-- Application title -->
+
+            <Label
+                Text="TONIGHT"
+                FontSize="38"
+                FontAttributes="Bold"
+                TextColor="White"
+                HorizontalOptions="Center" />
+
+            <Label
+                Text="What to watch?"
+                FontSize="22"
+                TextColor="#ADB5BD"
+                HorizontalOptions="Center" />
+
+            <Label
+                Text="Test catalog"
+                FontSize="12"
+                TextColor="#ADB5BD"
+                HorizontalOptions="Center" />
+
+            <BoxView
+                HeightRequest="1"
+                Color="#303540" />
+
+            <!-- Content selection -->
+
+            <Label
+                Text="Movies or TV shows?"
+                FontSize="18"
+                TextColor="White" />
+
+            <Picker
+                x:Name="ContentTypePicker"
+                Title="Select content type"
+                TitleColor="#ADB5BD"
+                TextColor="White"
+                BackgroundColor="#20242E"
+                SelectedIndex="0">
+
+                <Picker.Items>
+                    <x:String>Surprise me</x:String>
+                    <x:String>Movies</x:String>
+                    <x:String>TV shows</x:String>
+                </Picker.Items>
+
+            </Picker>
+
+            <!-- Genre selection -->
+
+            <Label
+                Text="Choose a genre"
+                FontSize="18"
+                TextColor="White" />
+
+            <Picker
+                x:Name="GenrePicker"
+                Title="Select a genre"
+                TitleColor="#ADB5BD"
+                TextColor="White"
+                BackgroundColor="#20242E"
+                SelectedIndex="0">
+
+                <Picker.Items>
+                    <x:String>Any genre</x:String>
+                    <x:String>Action</x:String>
+                    <x:String>Adventure</x:String>
+                    <x:String>Animation</x:String>
+                    <x:String>Comedy</x:String>
+                    <x:String>Crime</x:String>
+                    <x:String>Documentary</x:String>
+                    <x:String>Drama</x:String>
+                    <x:String>Family</x:String>
+                    <x:String>Fantasy</x:String>
+                    <x:String>History</x:String>
+                    <x:String>Horror</x:String>
+                    <x:String>Music</x:String>
+                    <x:String>Mystery</x:String>
+                    <x:String>Romance</x:String>
+                    <x:String>Science Fiction</x:String>
+                    <x:String>Thriller</x:String>
+                    <x:String>War</x:String>
+                    <x:String>Western</x:String>
+                </Picker.Items>
+
+            </Picker>
+
+            <!-- Theme selection -->
+
+            <Label
+                Text="Choose a theme or category"
+                FontSize="18"
+                TextColor="White" />
+
+            <Picker
+                x:Name="ThemePicker"
+                Title="Select a category"
+                TitleColor="#ADB5BD"
+                TextColor="White"
+                BackgroundColor="#20242E" />
+
+            <!-- Custom category button -->
+
+            <Button
+                Text="+ Add Category"
+                BackgroundColor="#20242E"
+                TextColor="#E4B45C"
+                BorderColor="#E4B45C"
+                BorderWidth="1"
+                CornerRadius="12"
+                HeightRequest="45"
+                Clicked="OnAddCategoryClicked" />
+
+            <Label
+                x:Name="CategoryStatusLabel"
+                TextColor="#ADB5BD"
+                FontSize="14"
+                IsVisible="False" />
+
+            <!-- Recommendation button -->
+
+            <Button
+                Text="Find Something to Watch"
+                BackgroundColor="#E4B45C"
+                TextColor="#101218"
+                FontAttributes="Bold"
+                CornerRadius="12"
+                HeightRequest="55"
+                Clicked="OnPickClicked" />
+
+            <!-- Recommendation display -->
+
+            <Border
+                BackgroundColor="#20242E"
+                Stroke="#303540"
+                StrokeShape="RoundRectangle 16"
+                Padding="25"
+                MinimumHeightRequest="200">
+
+                <VerticalStackLayout Spacing="15">
+
+                    <Label
+                        x:Name="RecommendationTitle"
+                        Text="Your recommendation"
+                        FontSize="25"
+                        FontAttributes="Bold"
+                        TextColor="White"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        x:Name="RecommendationDetails"
+                        FontSize="14"
+                        TextColor="#E4B45C"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        x:Name="RecommendationLabel"
+                        Text="Choose your preferences to begin."
+                        TextColor="#ADB5BD"
+                        FontSize="17"
+                        HorizontalTextAlignment="Center" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

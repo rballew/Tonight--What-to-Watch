@@ -1,0 +1,33 @@
+# Build outputs
+bin/
+obj/
+
+# User-specific files
+.vs/
+*.user
+*.suo
+
+# OS-generated files
+.DS_Store
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build files
+[Bb]in/
+[Oo]bj/
+
+# Local credentials and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+
+# Android signing keys
+*.keystore
+*.jks
+*.pfx
+
