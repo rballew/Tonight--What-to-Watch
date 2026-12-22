@@ -1,4 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -6,178 +7,506 @@
     BackgroundColor="#101218"
     Shell.NavBarIsVisible="False">
 
-    <ScrollView>
-        <VerticalStackLayout
-            Padding="25,50,25,25"
-            Spacing="20">
+    <Grid
+        Padding="18,35,18,16"
+        RowDefinitions="Auto,*,Auto"
+        RowSpacing="12">
 
-            <!-- Application title -->
+        <!-- App heading -->
+
+        <Grid
+            Grid.Row="0"
+            ColumnDefinitions="*,Auto,Auto"
+            ColumnSpacing="10">
 
             <Label
+                Grid.Column="0"
                 Text="TONIGHT"
-                FontSize="38"
+                FontSize="30"
                 FontAttributes="Bold"
-                TextColor="White"
-                HorizontalOptions="Center" />
-
-            <Label
-                Text="What to watch?"
-                FontSize="22"
-                TextColor="#ADB5BD"
-                HorizontalOptions="Center" />
-
-            <Label
-                Text="Test catalog"
-                FontSize="12"
-                TextColor="#ADB5BD"
-                HorizontalOptions="Center" />
-
-            <BoxView
-                HeightRequest="1"
-                Color="#303540" />
-
-            <!-- Content selection -->
-
-            <Label
-                Text="Movies or TV shows?"
-                FontSize="18"
-                TextColor="White" />
-
-            <Picker
-                x:Name="ContentTypePicker"
-                Title="Select content type"
-                TitleColor="#ADB5BD"
-                TextColor="White"
-                BackgroundColor="#20242E"
-                SelectedIndex="0">
-
-                <Picker.Items>
-                    <x:String>Surprise me</x:String>
-                    <x:String>Movies</x:String>
-                    <x:String>TV shows</x:String>
-                </Picker.Items>
-
-            </Picker>
-
-            <!-- Genre selection -->
-
-            <Label
-                Text="Choose a genre"
-                FontSize="18"
-                TextColor="White" />
-
-            <Picker
-                x:Name="GenrePicker"
-                Title="Select a genre"
-                TitleColor="#ADB5BD"
-                TextColor="White"
-                BackgroundColor="#20242E"
-                SelectedIndex="0">
-
-                <Picker.Items>
-                    <x:String>Any genre</x:String>
-                    <x:String>Action</x:String>
-                    <x:String>Adventure</x:String>
-                    <x:String>Animation</x:String>
-                    <x:String>Comedy</x:String>
-                    <x:String>Crime</x:String>
-                    <x:String>Documentary</x:String>
-                    <x:String>Drama</x:String>
-                    <x:String>Family</x:String>
-                    <x:String>Fantasy</x:String>
-                    <x:String>History</x:String>
-                    <x:String>Horror</x:String>
-                    <x:String>Music</x:String>
-                    <x:String>Mystery</x:String>
-                    <x:String>Romance</x:String>
-                    <x:String>Science Fiction</x:String>
-                    <x:String>Thriller</x:String>
-                    <x:String>War</x:String>
-                    <x:String>Western</x:String>
-                </Picker.Items>
-
-            </Picker>
-
-            <!-- Theme selection -->
-
-            <Label
-                Text="Choose a theme or category"
-                FontSize="18"
-                TextColor="White" />
-
-            <Picker
-                x:Name="ThemePicker"
-                Title="Select a category"
-                TitleColor="#ADB5BD"
-                TextColor="White"
-                BackgroundColor="#20242E" />
-
-            <!-- Custom category button -->
+                TextColor="#E4B45C"
+                VerticalOptions="Center" />
 
             <Button
-                Text="+ Add Category"
+                Grid.Column="1"
+                Text="My Library"
+                FontSize="13"
+                HeightRequest="40"
                 BackgroundColor="#20242E"
                 TextColor="#E4B45C"
-                BorderColor="#E4B45C"
-                BorderWidth="1"
-                CornerRadius="12"
-                HeightRequest="45"
-                Clicked="OnAddCategoryClicked" />
-
-            <Label
-                x:Name="CategoryStatusLabel"
-                TextColor="#ADB5BD"
-                FontSize="14"
-                IsVisible="False" />
-
-            <!-- Recommendation button -->
-
+                CornerRadius="10"
+                Clicked="OnLibraryClicked" />
             <Button
-                Text="Find Something to Watch"
-                BackgroundColor="#E4B45C"
-                TextColor="#101218"
-                FontAttributes="Bold"
-                CornerRadius="12"
-                HeightRequest="55"
-                Clicked="OnPickClicked" />
-
-            <!-- Recommendation display -->
-
-            <Border
+                Grid.Column="2"
+                Text="⚙"
+                FontSize="23"
+                WidthRequest="44"
+                HeightRequest="44"
+                Padding="0"
                 BackgroundColor="#20242E"
-                Stroke="#303540"
-                StrokeShape="RoundRectangle 16"
-                Padding="25"
-                MinimumHeightRequest="200">
+                TextColor="#E4B45C"
+                CornerRadius="10"
+                SemanticProperties.Description="Settings"
+                Clicked="OnSettingsClicked" />
 
-                <VerticalStackLayout Spacing="15">
+        </Grid>
+
+        <!-- Main recommendation -->
+
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="*,24"
+            ColumnSpacing="4">
+<ScrollView
+                x:Name="RecommendationScrollView"
+                Grid.Column="0"
+                VerticalScrollBarVisibility="Never"
+                Scrolled="OnRecommendationScrolled"
+                SizeChanged="OnScrollbarSizeChanged">
+
+            <VerticalStackLayout Spacing="15" SizeChanged="OnScrollbarSizeChanged">
+
+                <Border
+                    BackgroundColor="#20242E"
+                    Stroke="#303540"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="16">
+
+                    <VerticalStackLayout Spacing="15" SizeChanged="OnScrollbarSizeChanged">
+
+                        <Grid
+                            ColumnDefinitions="Auto,*"
+                            ColumnSpacing="14">
+
+                            <Image
+                                x:Name="RecommendationPoster"
+                                Grid.Column="0"
+                                Aspect="AspectFit"
+                                WidthRequest="120"
+                                HeightRequest="180"
+                                VerticalOptions="Start"
+                                IsVisible="False" />
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="10">
+
+                                <Label
+                                    x:Name="RecommendationTitle"
+                                    Text="Ready to watch?"
+                                    FontSize="25"
+                                    FontAttributes="Bold"
+                                    TextColor="White" />
+
+                                <Label
+                                    x:Name="RecommendationDetails"
+                                    FontSize="14"
+                                    TextColor="#E4B45C" />
+
+                            </VerticalStackLayout>
+
+                        </Grid>
+
+                        <BoxView
+                            HeightRequest="1"
+                            Color="#303540" />
+
+                        <Label
+                            x:Name="ContentAdvisoryLabel"
+                            FontSize="13"
+                            TextColor="#E4B45C"
+                            IsVisible="False"
+                            LineHeight="1.15" />
+
+                        <Label
+                            x:Name="RecommendationLabel"
+                            Text="Find something worth watching tonight."
+                            FontSize="15"
+                            TextColor="#D1D5DB"
+                            LineHeight="1.15" />
+                        <Grid
+                            x:Name="FeedbackPanel"
+                            ColumnDefinitions="*,*,*,*,*,*"
+                            ColumnSpacing="6"
+                            IsVisible="False">
+
+                            <Button
+                                x:Name="LikeButton"
+                                Grid.Column="0"
+                                Text="👍"
+                                FontSize="19"
+                                HeightRequest="42"
+                                Padding="0"
+                                CornerRadius="8"
+                                BackgroundColor="#303540"
+                                SemanticProperties.Description="Like"
+                                Clicked="OnLikeClicked" />
+
+                            <Button
+                                x:Name="DislikeButton"
+                                Grid.Column="1"
+                                Text="👎"
+                                FontSize="19"
+                                HeightRequest="42"
+                                Padding="0"
+                                CornerRadius="8"
+                                BackgroundColor="#303540"
+                                SemanticProperties.Description="Dislike"
+                                Clicked="OnDislikeClicked" />
+
+                            <Button
+                                x:Name="FavoriteButton"
+                                Grid.Column="2"
+                                Text="♥"
+                                FontSize="22"
+                                TextColor="#EF829E"
+                                HeightRequest="42"
+                                Padding="0"
+                                CornerRadius="8"
+                                BackgroundColor="#303540"
+                                SemanticProperties.Description="Favorite"
+                                Clicked="OnFavoriteClicked" />
+
+                            <Button
+                                x:Name="WatchlistButton"
+                                Grid.Column="3"
+                                Text="🔖"
+                                FontSize="18"
+                                HeightRequest="42"
+                                Padding="0"
+                                CornerRadius="8"
+                                BackgroundColor="#303540"
+                                SemanticProperties.Description="Watchlist"
+                                Clicked="OnWatchlistClicked" />
+
+                            <Button
+                                x:Name="WatchedButton"
+                                Grid.Column="4"
+                                Text="✓"
+                                FontSize="22"
+                                TextColor="#81C784"
+                                HeightRequest="42"
+                                Padding="0"
+                                CornerRadius="8"
+                                BackgroundColor="#303540"
+                                SemanticProperties.Description="Watched"
+                                Clicked="OnWatchedClicked" />
+
+                            <Button
+                                Grid.Column="5"
+                                Text="×"
+                                FontSize="24"
+                                TextColor="#ADB5BD"
+                                HeightRequest="42"
+                                Padding="0"
+                                CornerRadius="8"
+                                BackgroundColor="#303540"
+                                SemanticProperties.Description="Not now"
+                                Clicked="OnNotNowClicked" />
+
+                        </Grid>
+
+                        <Label
+                            x:Name="FeedbackStatusLabel"
+                            IsVisible="False"
+                            FontSize="12"
+                            TextColor="#ADB5BD"
+                            HorizontalTextAlignment="Center" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Developer API configuration -->
+
+                <VerticalStackLayout
+                    x:Name="ApiTestPanel"
+                    IsVisible="False"
+                    Spacing="8">
 
                     <Label
-                        x:Name="RecommendationTitle"
-                        Text="Your recommendation"
-                        FontSize="25"
-                        FontAttributes="Bold"
+                        Text="Developer Settings"
+                        FontSize="13"
+                        TextColor="#ADB5BD" />
+
+                    <Entry
+                        x:Name="ApiKeyEntry"
+                        Placeholder="TMDB API Key"
+                        PlaceholderColor="#ADB5BD"
                         TextColor="White"
-                        HorizontalTextAlignment="Center" />
+                        BackgroundColor="#20242E"
+                        IsPassword="True" />
 
-                    <Label
-                        x:Name="RecommendationDetails"
-                        FontSize="14"
+                    <Button
+                        x:Name="TestApiButton"
+                        Text="Test TMDB Connection"
+                        BackgroundColor="#20242E"
                         TextColor="#E4B45C"
-                        HorizontalTextAlignment="Center" />
+                        CornerRadius="10"
+                        Clicked="OnTestApiClicked" />
 
                     <Label
-                        x:Name="RecommendationLabel"
-                        Text="Choose your preferences to begin."
-                        TextColor="#ADB5BD"
-                        FontSize="17"
-                        HorizontalTextAlignment="Center" />
+                        x:Name="ApiStatusLabel"
+                        FontSize="12"
+                        TextColor="#ADB5BD" />
 
                 </VerticalStackLayout>
 
-            </Border>
+            </VerticalStackLayout>
+
+        </ScrollView>
+            <Grid
+                x:Name="ScrollTrack"
+                Grid.Column="1"
+                BackgroundColor="Transparent"
+                SizeChanged="OnScrollbarSizeChanged"
+                HandlerChanged="OnScrollTrackHandlerChanged"
+                HandlerChanging="OnScrollTrackHandlerChanging">
+
+                
+
+                <BoxView
+                    WidthRequest="6"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Fill"
+                    Color="#303540"
+                    CornerRadius="3"
+                    InputTransparent="True" />
+
+                <BoxView
+                    x:Name="ScrollThumb"
+                    WidthRequest="12"
+                    HeightRequest="40"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Start"
+                    Color="#E4B45C"
+                    CornerRadius="6"
+                    InputTransparent="True" />
+
+            </Grid>
+
+        </Grid>
+
+        <!-- Compact bottom controls -->
+
+        <VerticalStackLayout
+            Grid.Row="2"
+            Spacing="10">
+
+            <!-- Collapsible filters -->
+
+            <ScrollView
+                x:Name="FilterPanel"
+                MaximumHeightRequest="290"
+                IsVisible="False">
+
+                <Border
+                    BackgroundColor="#20242E"
+                    Stroke="#303540"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="12">
+
+                    <VerticalStackLayout Spacing="8">
+
+                        <Grid
+                            ColumnDefinitions="75,*"
+                            RowDefinitions="Auto,Auto,Auto"
+                            RowSpacing="5">
+
+                            <Label
+                                Grid.Row="0"
+                                Text="Type"
+                                TextColor="White"
+                                VerticalOptions="Center" />
+
+                            <Picker
+                                x:Name="ContentTypePicker"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                TextColor="White"
+                                TitleColor="#ADB5BD"
+                                BackgroundColor="#303540"
+                                SelectedIndex="0" IsVisible="False">
+
+                                <Picker.Items>
+
+                                    <x:String>Surprise me</x:String>
+                                    <x:String>Movies</x:String>
+                                    <x:String>TV shows</x:String>
+
+                                </Picker.Items>
+
+                            </Picker>
+                            <Button
+                                x:Name="ContentTypeSelectButton"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Text="Surprise me"
+                                BackgroundColor="#303540"
+                                TextColor="White"
+                                FontSize="14"
+                                CornerRadius="8"
+                                HeightRequest="44"
+                                Clicked="OnContentTypeSelectionClicked" />
+
+                            <Label
+                                Grid.Row="1"
+                                Text="Genre"
+                                TextColor="White"
+                                VerticalOptions="Center" />
+
+                            <Picker
+                                x:Name="GenrePicker"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                TextColor="White"
+                                TitleColor="#ADB5BD"
+                                BackgroundColor="#303540"
+                                SelectedIndex="0" IsVisible="False">
+
+                                <Picker.Items>
+
+                                    <x:String>Any genre</x:String>
+                                    <x:String>Action</x:String>
+                                    <x:String>Adventure</x:String>
+                                    <x:String>Animation</x:String>
+                                    <x:String>Comedy</x:String>
+                                    <x:String>Crime</x:String>
+                                    <x:String>Documentary</x:String>
+                                    <x:String>Drama</x:String>
+                                    <x:String>Family</x:String>
+                                    <x:String>Fantasy</x:String>
+                                    <x:String>History</x:String>
+                                    <x:String>Horror</x:String>
+                                    <x:String>Music</x:String>
+                                    <x:String>Mystery</x:String>
+                                    <x:String>Romance</x:String>
+                                    <x:String>Science Fiction</x:String>
+                                    <x:String>Thriller</x:String>
+                                    <x:String>War</x:String>
+                                    <x:String>Western</x:String>
+
+                                </Picker.Items>
+
+                            </Picker>
+                            <Button
+                                x:Name="GenreSelectButton"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Text="Any genre"
+                                BackgroundColor="#303540"
+                                TextColor="White"
+                                FontSize="14"
+                                CornerRadius="8"
+                                HeightRequest="44"
+                                Clicked="OnGenreSelectionClicked" />
+
+                            <Label
+                                Grid.Row="2"
+                                Text="Theme"
+                                TextColor="White"
+                                VerticalOptions="Center" />
+
+                            <Picker
+                                x:Name="ThemePicker"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Title="Any theme"
+                                TextColor="White"
+                                TitleColor="#ADB5BD"
+                                BackgroundColor="#303540" IsVisible="False" />
+                            <Button
+                                x:Name="ThemeSelectButton"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Text="Any theme"
+                                BackgroundColor="#303540"
+                                TextColor="White"
+                                FontSize="14"
+                                CornerRadius="8"
+                                HeightRequest="44"
+                                Clicked="OnThemeSelectionClicked" />
+
+                        </Grid>
+
+                        <HorizontalStackLayout Spacing="8">
+
+                            <Button
+                                Text="+ Category"
+                                FontSize="12"
+                                BackgroundColor="#303540"
+                                TextColor="#E4B45C"
+                                CornerRadius="8"
+                                Clicked="OnAddCategoryClicked" />
+                            <Button
+                                Text="Remove"
+                                FontSize="12"
+                                BackgroundColor="#303540"
+                                TextColor="#E57373"
+                                CornerRadius="8"
+                                Clicked="OnRemoveCategoryClicked" />
+
+                            <Button Text="Reset" FontSize="12" BackgroundColor="#303540" TextColor="White" Clicked="OnResetFiltersClicked" />
+
+                        </HorizontalStackLayout>
+
+                        <Label
+                            x:Name="CategoryStatusLabel"
+                            IsVisible="False"
+                            FontSize="12"
+                            TextColor="#ADB5BD" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+            </ScrollView>
+
+            <!-- Main action buttons -->
+
+            <Grid
+                ColumnDefinitions="*,Auto"
+                ColumnSpacing="8">
+
+                <Button
+                    Grid.Column="0"
+                    Text="Find Something to Watch"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    BackgroundColor="#E4B45C"
+                    TextColor="#101218"
+                    CornerRadius="12"
+                    HeightRequest="52"
+                    x:Name="FindRecommendationButton"
+                    Clicked="OnPickClicked" />
+
+                <Button
+                    Grid.Column="1"
+                    Text="Filters"
+                    FontSize="13"
+                    BackgroundColor="#20242E"
+                    TextColor="#E4B45C"
+                    CornerRadius="12"
+                    HeightRequest="52"
+                    Clicked="OnToggleFiltersClicked" />
+
+            </Grid>
 
         </VerticalStackLayout>
-    </ScrollView>
+
+    </Grid>
 
 </ContentPage>
+
+
+
+
+
+
+
+
+
+
+
+
+

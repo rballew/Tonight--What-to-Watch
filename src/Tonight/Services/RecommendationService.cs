@@ -5,8 +5,62 @@ namespace Tonight.Services;
 public class RecommendationService
 {
     private readonly HistoryService historyService = new();
+    private readonly TasteProfileService tasteProfileService = new();
 
-    public WatchTitle? GetRecommendation(
+    private readonly StreamingProviderService streamingService = new();
+
+    private readonly StreamingPreferencesService preferencesService = new();
+    private readonly ContentPreferencesService contentPreferencesService = new();
+
+    private readonly ContentRatingsService contentRatingsService = new();
+
+    private readonly ContentFilterService contentFilterService = new();
+
+    private int LastContentRejectedCount;
+    private int LastDiscoveryCount;
+    private int LastFilterMatchCount;
+    private int LastEligibleCount;
+    private int LastCheckedCount;
+    private int LastUnavailableCount;
+    private bool LastSearchLimitReached;
+
+    public string GetLastSearchSummary()
+    {
+        string reason;
+
+        if (LastDiscoveryCount == 0)
+        {
+            reason = "No titles returned by the catalog search.";
+        }
+        else if (LastFilterMatchCount == 0)
+        {
+            reason = "No titles matched your selected filters.";
+        }
+        else if (LastEligibleCount == 0)
+        {
+            reason = "All matching titles were excluded by history or dislikes.";
+        }
+        else if (LastSearchLimitReached)
+        {
+            reason = "Search limit reached. Try searching again.";
+        }
+        else
+        {
+            reason = "No recommendation met your streaming and content preferences.";
+        }
+
+        return reason +
+            $"\n\nTitles discovered: {LastDiscoveryCount}" +
+            $"\nMatched filters: {LastFilterMatchCount}" +
+            $"\nExcluded by history or dislikes: " +
+            $"{LastFilterMatchCount - LastEligibleCount}" +
+            $"\nCandidates checked: {LastCheckedCount}" +
+            $"\nUnavailable on selected services: {LastUnavailableCount}" +
+            $"\nExcluded by content preferences: {LastContentRejectedCount}";
+    }
+
+
+    public async Task<WatchTitle?> GetRecommendationAsync(
         List<WatchTitle> titles,
         string contentType,
         string genre,
@@ -14,7 +68,25 @@ public class RecommendationService
     {
         DateTime today = DateTime.Today;
 
-        // Start with all available titles
+        LastDiscoveryCount = titles
+            .DistinctBy(title => (title.Type, title.Id))
+            .Count();
+
+        LastFilterMatchCount = 0;
+        LastEligibleCount = 0;
+        LastCheckedCount = 0;
+        LastUnavailableCount = 0;
+        LastSearchLimitReached = false;
+
+        StreamingPreferences preferences =
+            preferencesService.GetPreferences();
+        TasteProfile tasteProfile =
+            tasteProfileService.BuildProfile();
+        ContentPreferences contentPreferences =
+            contentPreferencesService.GetPreferences();
+
+        LastContentRejectedCount = 0;
+
         IEnumerable<WatchTitle> candidates = titles;
 
         // Filter by content type
@@ -45,67 +117,125 @@ public class RecommendationService
                     theme, StringComparer.OrdinalIgnoreCase));
         }
 
-        // Exclude known future releases
+        // Exclude unreleased productions
         candidates = candidates.Where(
             title => title.ReleaseDate == null ||
                      title.ReleaseDate.Value.Date <= today);
 
-        // Exclude previous recommendations from this month
+        // Exclude previous recommendations,
+        // watched titles and disliked productions
+        var matchingCandidates = candidates
+            .DistinctBy(title => (title.Type, title.Id))
+            .ToList();
+
+        LastFilterMatchCount = matchingCandidates.Count;
+
+        candidates = matchingCandidates;
+
         candidates = historyService
             .ExcludePreviouslyRecommended(candidates);
 
-        // Remove duplicate titles and calculate release weights
+        // Remove duplicate productions and apply release weights
         var weightedCandidates = candidates
             .DistinctBy(title => (title.Type, title.Id))
             .Select(title => new
             {
                 Title = title,
-                Weight = GetReleaseWeight(title, today)
+                Weight = GetReleaseWeight(title, today) +
+                    tasteProfileService.GetPersonalizationBonus(
+                        title, tasteProfile)
             })
             .ToList();
 
-        // Stop if no eligible titles remain
-        if (weightedCandidates.Count == 0)
+        LastEligibleCount = weightedCandidates.Count;
+
+        int checkedTitles = 0;
+
+        const int maximumChecks = 60;
+
+        while (weightedCandidates.Count > 0 &&
+               checkedTitles < maximumChecks)
         {
-            return null;
-        }
+            int totalWeight = weightedCandidates.Sum(
+                candidate => candidate.Weight);
 
-        // Calculate the combined weight
-        int totalWeight = weightedCandidates.Sum(
-            candidate => candidate.Weight);
+            int selection = Random.Shared.Next(totalWeight);
 
-        // Generate a random selection
-        int randomValue = Random.Shared.Next(totalWeight);
+            int index = 0;
 
-        // Select a title based on its weight
-        foreach (var candidate in weightedCandidates)
-        {
-            if (randomValue < candidate.Weight)
+            while (selection >= weightedCandidates[index].Weight)
             {
-                // Record the selected title in monthly history
-                return historyService.RecordRecommendation(
-                    candidate.Title)
-                    ? candidate.Title
-                    : null;
+                selection -= weightedCandidates[index].Weight;
+
+                index++;
             }
 
-            randomValue -= candidate.Weight;
+            WatchTitle candidate =
+                weightedCandidates[index].Title;
+
+            // Prevent checking the same production twice
+            weightedCandidates.RemoveAt(index);
+
+            checkedTitles++;
+
+            LastCheckedCount = checkedTitles;
+
+            // Verify streaming availability before recommending
+            bool available =
+                await streamingService.IsAvailableToUserAsync(
+                    candidate, preferences);
+
+            if (!available)
+            {
+                LastUnavailableCount++;
+                continue;
+            }
+
+            // Record only the selected recommendation
+            if (contentFilterService.RequiresCheck(
+                    contentPreferences, candidate.Type))
+            {
+                TitleContentInfo contentInfo =
+                    await contentRatingsService.GetContentInfoAsync(
+                        candidate, preferences.Country);
+
+                bool contentAllowed =
+                    contentFilterService.IsAllowed(
+                        candidate,
+                        contentInfo,
+                        contentPreferences);
+
+                if (!contentAllowed)
+                {
+                    LastContentRejectedCount++;
+                    continue;
+                }
+            }
+
+            if (historyService.RecordRecommendation(candidate))
+            {
+                return candidate;
+            }
         }
+
+        LastSearchLimitReached =
+            weightedCandidates.Count > 0 &&
+            checkedTitles >= maximumChecks;
 
         return null;
     }
 
-    // Calculate priority based on release age
     private int GetReleaseWeight(
-        WatchTitle title, DateTime today)
+        WatchTitle title,
+        DateTime today)
     {
         if (title.ReleaseDate == null)
         {
             return 1;
         }
 
-        int ageInDays =
-            (today - title.ReleaseDate.Value.Date).Days;
+        double ageInDays =
+            (today - title.ReleaseDate.Value.Date).TotalDays;
 
         if (ageInDays <= 30)
         {
@@ -125,3 +255,7 @@ public class RecommendationService
         return 1;
     }
 }
+
+
+
+

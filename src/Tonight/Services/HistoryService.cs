@@ -7,7 +7,9 @@ namespace Tonight.Services;
 
 public class HistoryService
 {
-    // Generate the current month's storage key
+    private readonly TitleFeedbackService feedbackService = new();
+
+    // Identify the current calendar month
     private string GetMonthlyStorageKey()
     {
         string month = DateTime.Today.ToString(
@@ -16,13 +18,13 @@ public class HistoryService
         return $"recommendation_history_{month}";
     }
 
-    // Generate a unique title identifier
+    // Identify an individual production
     private string GetTitleKey(WatchTitle title)
     {
-        return $"{title.Type}:{title.Id}";
+        return TitleFeedbackService.GetTitleKey(title);
     }
 
-    // Load saved recommendation history
+    // Load monthly recommendation history
     private HashSet<string> LoadHistory(string storageKey)
     {
         string json = Preferences.Default.Get(
@@ -32,7 +34,17 @@ public class HistoryService
             ?? new HashSet<string>();
     }
 
-    // Check for previous recommendations
+    // Save monthly recommendation history
+    private void SaveHistory(
+        string storageKey,
+        HashSet<string> history)
+    {
+        string json = JsonSerializer.Serialize(history);
+
+        Preferences.Default.Set(storageKey, json);
+    }
+
+    // Check whether a title was recommended this month
     public bool HasBeenRecommendedThisMonth(WatchTitle title)
     {
         string storageKey = GetMonthlyStorageKey();
@@ -42,34 +54,73 @@ public class HistoryService
         return history.Contains(GetTitleKey(title));
     }
 
-    // Exclude titles already recommended
+    // Exclude recommended, watched and disliked productions
     public IEnumerable<WatchTitle> ExcludePreviouslyRecommended(
         IEnumerable<WatchTitle> titles)
     {
         string storageKey = GetMonthlyStorageKey();
 
-        HashSet<string> history = LoadHistory(storageKey);
+        HashSet<string> excluded = LoadHistory(storageKey);
+
+        excluded.UnionWith(
+            feedbackService.GetExcludedTitleKeys());
 
         return titles.Where(
-            title => !history.Contains(GetTitleKey(title)));
+            title => !excluded.Contains(GetTitleKey(title)));
     }
 
-    // Save a new recommendation
+    // Record a new recommendation
     public bool RecordRecommendation(WatchTitle title)
     {
         string storageKey = GetMonthlyStorageKey();
 
+        string key = GetTitleKey(title);
+
+        HashSet<string> excluded =
+            feedbackService.GetExcludedTitleKeys();
+
+        if (excluded.Contains(key))
+        {
+            return false;
+        }
+
         HashSet<string> history = LoadHistory(storageKey);
 
-        bool added = history.Add(GetTitleKey(title));
+        bool added = history.Add(key);
 
         if (added)
         {
-            string json = JsonSerializer.Serialize(history);
-
-            Preferences.Default.Set(storageKey, json);
+            SaveHistory(storageKey, history);
         }
 
         return added;
+    }
+
+    // Return an unwatched title to the recommendation pool
+    public bool ReturnToRecommendationPool(WatchTitle title)
+    {
+        string storageKey = GetMonthlyStorageKey();
+
+        string key = GetTitleKey(title);
+
+        HashSet<string> excluded =
+            feedbackService.GetExcludedTitleKeys();
+
+        // Do not restore watched or disliked productions
+        if (excluded.Contains(key))
+        {
+            return false;
+        }
+
+        HashSet<string> history = LoadHistory(storageKey);
+
+        bool removed = history.Remove(key);
+
+        if (removed)
+        {
+            SaveHistory(storageKey, history);
+        }
+
+        return removed;
     }
 }
